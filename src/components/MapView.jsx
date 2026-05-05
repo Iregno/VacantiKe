@@ -7,7 +7,7 @@ import FilterBar from './FilterBar'
 import AddListing from './AddListing'
 import SearchBar from './SearchBar'
 import { useFavourites } from '../hooks/useFavourites'
-import { supabase } from '../lib/supabase'
+import { hasSupabaseConfig, supabase } from '../lib/supabase'
 
 const NAIROBI_CENTER = [-1.2921, 36.8219]
 
@@ -37,6 +37,12 @@ export default function MapView() {
   const { favourites, toggleFavourite } = useFavourites()
 
   const fetchListings = useCallback(async () => {
+    if (!hasSupabaseConfig) {
+      setError('Missing Supabase environment variables in this deployment.')
+      setLoading(false)
+      return
+    }
+
     try {
       const { data, error } = await supabase
         .from('listings')
@@ -44,7 +50,7 @@ export default function MapView() {
         .order('created_at', { ascending: false })
 
       if (error) throw error
-      setListings(data)
+      setListings(data ?? [])
     } catch (err) {
       setError(err.message)
     } finally {
@@ -100,7 +106,7 @@ export default function MapView() {
       fontFamily: 'sans-serif',
     }}>
       <p style={{ color: '#c0392b', fontSize: '14px' }}>Error: {error}</p>
-      <p style={{ color: '#888', fontSize: '12px' }}>Check your .env file and Supabase connection</p>
+      <p style={{ color: '#888', fontSize: '12px' }}>Check Vercel environment variables and your Supabase connection</p>
     </div>
   )
 

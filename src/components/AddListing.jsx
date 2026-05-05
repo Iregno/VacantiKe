@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { MapContainer, TileLayer, Marker, useMapEvents } from 'react-leaflet'
 import 'leaflet/dist/leaflet.css'
 import L from 'leaflet'
-import { supabase } from '../lib/supabase'
+import { hasSupabaseConfig, supabase } from '../lib/supabase'
 
 const NAIROBI_CENTER = [-1.2921, 36.8219]
 
@@ -68,6 +68,10 @@ export default function AddListing({ onClose, onSuccess }) {
     }
     if (!pin) {
       setError('Please tap the map to set the listing location.')
+      return
+    }
+    if (!hasSupabaseConfig) {
+      setError('Missing Supabase environment variables in this deployment.')
       return
     }
 
